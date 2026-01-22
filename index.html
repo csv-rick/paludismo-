@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PaluGIS — Jurisdicciones</title>
+
+  <!-- Leaflet & libs -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="https://unpkg.com/papaparse@5.4.1/papaparse.min.js"></script>
+  <script src="https://unpkg.com/dom-to-image-more@2.8.0/dist/dom-to-image-more.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+
+  <!-- App CSS -->
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="app-header">
+    <h1 class="brand"><span class="dot"></span>PaluGIS — Jurisdicciones</h1>
+    <div class="actions">
+      <button id="btnExportPNG" class="btn primary">Exportar PNG</button>
+      <button id="btnExportPDF" class="btn">Exportar PDF</button>
+    </div>
+  </header>
+
+  <div id="app">
+    <aside class="sidebar glass">
+      <div class="section">
+        <h3>Cargar CSV</h3>
+        <p>Columnas esperadas: <b>juris (o js), municipio, localidad, wktmap, estrato</b>.</p>
+        <input type="file" id="fileInput" accept=".csv" class="btn block"/>
+      </div>
+
+      <div class="section">
+        <h3>Resumen General</h3>
+        <div class="kpis">
+          <div class="card">
+            <div>Total Localidades (con geometría)</div>
+            <div id="lblLocalidades" class="big">0</div>
+          </div>
+          <div class="card">
+            <div>Total Registros CSV</div>
+            <div id="lblCasos" class="big">0</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3>Totales por Estrato</h3>
+        <small id="estratoScope" class="muted">
+          Mostrando: todas las jurisdicciones
+        </small>
+        <div class="kpis">
+          <div class="card">
+            <div>Estrato 1 (Verde)</div>
+            <div id="estr1" class="big">0</div>
+          </div>
+          <div class="card">
+            <div>Estrato 2 (Amarillo)</div>
+            <div id="estr2" class="big">0</div>
+          </div>
+          <div class="card">
+            <div>Estrato 3 (Rojo)</div>
+            <div id="estr3" class="big">0</div>
+          </div>
+          <div class="card">
+            <div>Sin Estrato (Gris)</div>
+            <div id="estr0" class="big">0</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3>Estratos por Jurisdicción (1–11)</h3>
+        <div id="kpiJur" class="kpi-grid"></div>
+      </div>
+
+      <div class="section">
+        <h3>Listado de Localidades</h3>
+        <div class="row">
+          <input id="buscarLocalidad" placeholder="Buscar por localidad o municipio" class="input">
+          <button id="btnLimpiarFiltro" class="btn">Limpiar</button>
+        </div>
+        <div id="listaLocalidades" class="list"></div>
+        <small id="listaResumen" class="muted"></small>
+      </div>
+
+      <!-- Gestión de localidades WKT -->
+      <div class="section">
+        <h3>Gestión de Localidades WKT</h3>
+        <p class="subtitle">
+          Agrega, elimina o busca polígonos WKT en la base de datos (agregar/eliminar requieren contraseña).
+        </p>
+
+        <div class="container">
+          <form id="formWkt" class="form-grid" onsubmit="return false;">
+            <!-- WKT -->
+            <div class="form-group form-group-full">
+              <label for="wktmap">WKT del polígono</label>
+              <textarea
+                id="wktmap"
+                class="input"
+                placeholder="Pega aquí el POLYGON WKT completo"
+                rows="5"
+              ></textarea>
+            </div>
+
+            <!-- JS -->
+            <div class="form-group">
+              <label for="js">Juris</label>
+              <input
+                id="js"
+                type="number"
+                class="input"
+                placeholder="Número de jurisdicción sanitaria"
+              />
+            </div>
+
+            <!-- MUNICIPIO -->
+            <div class="form-group">
+              <label for="municipio">Municipio</label>
+              <input
+                id="municipio"
+                type="text"
+                class="input"
+                placeholder="Nombre del municipio"
+              />
+            </div>
+
+            <!-- LOCALIDAD -->
+            <div class="form-group">
+              <label for="localidad">Localidad</label>
+              <input
+                id="localidad"
+                type="text"
+                class="input"
+                placeholder="Nombre de la localidad"
+              />
+            </div>
+
+            <!-- CONTRASEÑA -->
+            <div class="form-group">
+              <label for="password">Contraseña</label>
+              <input
+                id="password"
+                type="password"
+                class="input"
+                placeholder="Contraseña (para agregar/eliminar)"
+              />
+            </div>
+
+            <!-- BOTONES -->
+            <div class="form-group buttons-group">
+              <button id="btnBuscarWkt" class="btn" type="button">
+                Buscar WKT
+              </button>
+
+              <button id="btnAgregarWkt" class="btn btn-primary" type="button">
+                Agregar WKT
+              </button>
+
+              <button id="btnEliminarWkt" class="btn btn-danger" type="button">
+                Eliminar WKT
+              </button>
+            </div>
+          </form>
+
+          <p class="hint">
+            * Para eliminar sólo se usa el WKT (y la contraseña). El buscador te ayuda a identificar el wktmap
+            a partir de la juris, municipio y localidad.
+          </p>
+        </div>
+
+        <h3>Leyenda</h3>
+        <div class="legend">
+          <span><i class="swatch green"></i> Estrato 1</span>
+          <span><i class="swatch yellow"></i> Estrato 2</span>
+          <span><i class="swatch red"></i> Estrato 3</span>
+          <span><i class="swatch gray"></i> Sin estrato</span>
+        </div>
+      </div>
+    </aside>
+
+    <main id="mapWrap" class="mapwrap">
+      <div id="map"></div>
+    </main>
+  </div>
+
+  <!-- App JS -->
+  <script src="./app.js"></script>
+</body>
+</html>
+
