@@ -5,14 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>PaluGIS — Jurisdicciones</title>
 
-  <!-- Leaflet & libs -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="https://unpkg.com/papaparse@5.4.1/papaparse.min.js"></script>
   <script src="https://unpkg.com/dom-to-image-more@2.8.0/dist/dom-to-image-more.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 
-  <!-- App CSS -->
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
@@ -25,159 +23,118 @@
   </header>
 
   <div id="app">
-    <aside class="sidebar glass">
+    <aside class="sidebar">
       <div class="section">
         <h3>Cargar CSV</h3>
-        <p>Columnas esperadas: <b>juris (o js), municipio, localidad, wktmap, estrato</b>.</p>
+        <p class="muted">Columnas: juris, municipio, localidad, wktmap, estrato.</p>
         <input type="file" id="fileInput" accept=".csv" class="btn block"/>
       </div>
 
       <div class="section">
-        <h3>Resumen General</h3>
+        <h3>Resumen</h3>
         <div class="kpis">
           <div class="card">
-            <div>Total Localidades (con geometría)</div>
-            <div id="lblLocalidades" class="big">0</div>
+            <span>Localidades</span>
+            <span id="lblLocalidades" class="big">0</span>
           </div>
           <div class="card">
-            <div>Total Registros CSV</div>
-            <div id="lblCasos" class="big">0</div>
+            <span>Registros CSV</span>
+            <span id="lblCasos" class="big">0</span>
           </div>
         </div>
       </div>
 
       <div class="section">
-        <h3>Totales por Estrato</h3>
-        <small id="estratoScope" class="muted">
-          Mostrando: todas las jurisdicciones
-        </small>
-        <div class="kpis">
+        <h3>Estratos</h3>
+        <small id="estratoScope" class="muted">Mostrando: todas las jurisdicciones</small>
+        <div class="kpis" style="margin-top:8px">
           <div class="card">
-            <div>Estrato 1 (Verde)</div>
-            <div id="estr1" class="big">0</div>
+            <span>Estrato 1</span>
+            <span id="estr1" class="big">0</span>
           </div>
           <div class="card">
-            <div>Estrato 2 (Amarillo)</div>
-            <div id="estr2" class="big">0</div>
+            <span>Estrato 2</span>
+            <span id="estr2" class="big">0</span>
           </div>
           <div class="card">
-            <div>Estrato 3 (Rojo)</div>
-            <div id="estr3" class="big">0</div>
+            <span>Estrato 3</span>
+            <span id="estr3" class="big">0</span>
           </div>
           <div class="card">
-            <div>Sin Estrato (Gris)</div>
-            <div id="estr0" class="big">0</div>
+            <span>Sin estrato</span>
+            <span id="estr0" class="big">0</span>
           </div>
         </div>
       </div>
 
       <div class="section">
-        <h3>Estratos por Jurisdicción (1–11)</h3>
+        <h3>Por jurisdicción</h3>
         <div id="kpiJur" class="kpi-grid"></div>
       </div>
 
       <div class="section">
-        <h3>Listado de Localidades</h3>
-        <div class="row">
-          <input id="buscarLocalidad" placeholder="Buscar por localidad o municipio" class="input">
+        <h3>Localidades</h3>
+        <div class="row" style="margin-bottom:8px">
+          <input id="buscarLocalidad" placeholder="Buscar localidad o municipio" class="input">
           <button id="btnLimpiarFiltro" class="btn">Limpiar</button>
         </div>
         <div id="listaLocalidades" class="list"></div>
         <small id="listaResumen" class="muted"></small>
       </div>
 
-      <!-- Gestión de localidades WKT -->
       <div class="section">
-        <h3>Gestión de Localidades WKT</h3>
-        <p class="subtitle">
-          Agrega, elimina o busca polígonos WKT en la base de datos (agregar/eliminar requieren contraseña).
-        </p>
+        <h3>Gestión WKT</h3>
 
         <div class="container">
           <form id="formWkt" class="form-grid" onsubmit="return false;">
-            <!-- WKT -->
             <div class="form-group form-group-full">
               <label for="wktmap">WKT del polígono</label>
-              <textarea
-                id="wktmap"
-                class="input"
-                placeholder="Pega aquí el POLYGON WKT completo"
-                rows="5"
-              ></textarea>
+              <textarea id="wktmap" class="input" rows="4"
+                placeholder="POLYGON((...))" ></textarea>
             </div>
 
-            <!-- JS -->
             <div class="form-group">
-              <label for="js">Juris</label>
-              <input
-                id="js"
-                type="number"
-                class="input"
-                placeholder="Número de jurisdicción sanitaria"
-              />
+              <label for="js">Jurisdicción</label>
+              <input id="js" type="number" class="input" placeholder="1 – 11" />
             </div>
 
-            <!-- MUNICIPIO -->
             <div class="form-group">
               <label for="municipio">Municipio</label>
-              <input
-                id="municipio"
-                type="text"
-                class="input"
-                placeholder="Nombre del municipio"
-              />
+              <input id="municipio" type="text" class="input" placeholder="Nombre" />
             </div>
 
-            <!-- LOCALIDAD -->
             <div class="form-group">
               <label for="localidad">Localidad</label>
-              <input
-                id="localidad"
-                type="text"
-                class="input"
-                placeholder="Nombre de la localidad"
-              />
+              <input id="localidad" type="text" class="input" placeholder="Nombre" />
             </div>
 
-            <!-- CONTRASEÑA -->
+            <div class="form-group">
+              <label for="administrador">Administrador</label>
+              <input id="administrador" type="text" class="input" placeholder="Nombre" />
+            </div>
+            
             <div class="form-group">
               <label for="password">Contraseña</label>
-              <input
-                id="password"
-                type="password"
-                class="input"
-                placeholder="Contraseña (para agregar/eliminar)"
-              />
+              <input id="password" type="password" class="input" />
             </div>
 
-            <!-- BOTONES -->
             <div class="form-group buttons-group">
-              <button id="btnBuscarWkt" class="btn" type="button">
-                Buscar WKT
-              </button>
-
-              <button id="btnAgregarWkt" class="btn btn-primary" type="button">
-                Agregar WKT
-              </button>
-
-              <button id="btnEliminarWkt" class="btn btn-danger" type="button">
-                Eliminar WKT
-              </button>
+              <button id="btnBuscarWkt"   class="btn" type="button">Buscar</button>
+              <button id="btnAgregarWkt"  class="btn btn-primary" type="button">Agregar</button>
+              <button id="btnEliminarWkt" class="btn btn-danger"  type="button">Eliminar</button>
             </div>
           </form>
-
-          <p class="hint">
-            * Para eliminar sólo se usa el WKT (y la contraseña). El buscador te ayuda a identificar el wktmap
-            a partir de la juris, municipio y localidad.
-          </p>
+          <p class="hint">Para eliminar solo se requiere el WKT y la contraseña.</p>
         </div>
+      </div>
 
+      <div class="section">
         <h3>Leyenda</h3>
         <div class="legend">
-          <span><i class="swatch green"></i> Estrato 1</span>
-          <span><i class="swatch yellow"></i> Estrato 2</span>
-          <span><i class="swatch red"></i> Estrato 3</span>
-          <span><i class="swatch gray"></i> Sin estrato</span>
+          <span><i class="swatch green"></i>Estrato 1</span>
+          <span><i class="swatch yellow"></i>Estrato 2</span>
+          <span><i class="swatch red"></i>Estrato 3</span>
+          <span><i class="swatch gray"></i>Sin estrato</span>
         </div>
       </div>
     </aside>
@@ -187,8 +144,6 @@
     </main>
   </div>
 
-  <!-- App JS -->
   <script src="./app.js"></script>
 </body>
 </html>
-
